@@ -28,48 +28,21 @@ const coinListData = [
   "DAO",
   "Payment",
 ];
-const cryptoData = [
-  {
-    coin: "BTC",
-    image: "/coin/BTC.png",
-    coinId: "bitcoin",
-  },
-  {
-    coin: "ETH",
-    image: "/coin/ETH.png",
-    coinId: "ethereum",
-  },
-  {
-    coin: "BNB",
-    image: "/coin/BNB.png",
-    coinId: "binancecoin",
-  },
-  {
-    coin: "SOL",
-    image: "/coin/SOL.png",
-    coinId: "solana",
-  },
-  // {
-  //   coin: "DOGE",
-  //   image: "/coin/DOGE.png",
-  //   coinId: "doge",
-  // },
-];
-
-function getProfit(array, name) {
-  if (!array) return 0;
-  const item = array.find((entry) => entry.name === name);
-  return item ? item.profit : 0;
-}
 
 export default function DetailsPanel() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [tokenList, setTokenList] = useState(null);
+  const [tokenProfit, setTokenProfit] = useState(null);
   const { t } = useLanguage();
 
   const fetchTokenList = async () => {
     let result = await getTokenList();
-    if (result) setTokenList(result.data);
+    if (result && result.data) {
+      const temp = result.data.reduce((acc, item) => {
+        acc[item.name] = item.profit;
+        return acc;
+      }, {});
+      setTokenProfit(temp);
+    }
   };
 
   useEffect(() => {
@@ -97,7 +70,6 @@ export default function DetailsPanel() {
       </div>
 
       <div className="w-full flex flex-col items-center mt-12">
-        {/* Header */}
         <div className="w-full grid md:grid-cols-8 grid-cols-3 gap-2 px-3 text-sm">
           <p># {t("crypto")}</p>
           <p>{t("price")}</p>
@@ -106,21 +78,9 @@ export default function DetailsPanel() {
           <p className="hidden md:block">{t("low24H")}</p>
           <p className="hidden md:block">{t("volume24H")}</p>
           <p className="hidden md:block">{t("turnover24H")}</p>
-          {/* <p className="hidden md:block">{t("priceTrend")}</p> */}
           <p className="hidden md:block">{t("operation")}</p>
         </div>
-        {/* Body */}
-        <div className="w-full flex flex-col mt-4">
-          {cryptoData.map((data, index) => (
-            <CoinGeckoBTCData
-              key={index}
-              image={data.image}
-              coin={data.coin}
-              coinId={data.coinId}
-              profit={getProfit(tokenList, data.coin.toLowerCase())}
-            />
-          ))}
-        </div>
+        <CoinGeckoBTCData tokenProfit={tokenProfit} />
       </div>
     </div>
   );
